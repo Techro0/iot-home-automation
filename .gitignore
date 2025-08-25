@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+.history/
+
+# PlatformIO
+.pio/
+.ccls*
+CMakeListsPrivate.txt
+
+# Node-RED runtime
+docker/nodered/*.backup*
+docker/nodered/.config.*
+docker/nodered/*.cred*
+docker/nodered/node_modules/
+docker/nodered/projects/
+docker/nodered/lib/
+docker/nodered/.config.runtime.json
+
+# Docker
+**/.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs
+*.log
+
+# Archives
+*.zip

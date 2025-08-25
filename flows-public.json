@@ -1,0 +1,276 @@
+[
+  {
+    "id": "tab1",
+    "type": "tab",
+    "label": "Home Automation",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "ui-tab",
+    "type": "ui_tab",
+    "z": "",
+    "name": "Home",
+    "icon": "dashboard",
+    "order": 1
+  },
+  {
+    "id": "ui-group1",
+    "type": "ui_group",
+    "z": "",
+    "name": "Controls",
+    "tab": "ui-tab",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "ui-group2",
+    "type": "ui_group",
+    "z": "",
+    "name": "Environment",
+    "tab": "ui-tab",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "light-switch",
+    "type": "ui_switch",
+    "z": "tab1",
+    "name": "Light 1",
+    "label": "Light 1",
+    "group": "ui-group1",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "passthru": true,
+    "decouple": "false",
+    "topic": "",
+    "style": "",
+    "onvalue": "ON",
+    "onvalueType": "str",
+    "offvalue": "OFF",
+    "offvalueType": "str",
+    "animate": true,
+    "x": 140,
+    "y": 80,
+    "wires": [
+      [
+        "light-map"
+      ]
+    ]
+  },
+  {
+    "id": "light-bright",
+    "type": "ui_slider",
+    "z": "tab1",
+    "name": "Brightness",
+    "label": "Brightness",
+    "group": "ui-group1",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "passthru": true,
+    "outs": "all",
+    "topic": "brightness",
+    "min": 0,
+    "max": 255,
+    "step": 1,
+    "x": 150,
+    "y": 130,
+    "wires": [
+      [
+        "light-map"
+      ]
+    ]
+  },
+  {
+    "id": "light-map",
+    "type": "function",
+    "z": "tab1",
+    "name": "Build Light JSON",
+    "func": "let state = flow.get('lightState') || 'OFF';\nlet brightness = flow.get('lightBrightness') || 0;\nif (msg.topic === 'brightness') {\n  brightness = Number(msg.payload);\n  flow.set('lightBrightness', brightness);\n} else {\n  state = String(msg.payload);\n  flow.set('lightState', state);\n}\nmsg.topic = 'home/light1/set';\nmsg.payload = { state, brightness };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 370,
+    "y": 105,
+    "wires": [
+      [
+        "mqtt-out-1"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-out-1",
+    "type": "mqtt out",
+    "z": "tab1",
+    "name": "Light CMD",
+    "topic": "home/light1/set",
+    "qos": "",
+    "retain": "",
+    "broker": "mqtt-broker-local",
+    "x": 620,
+    "y": 105,
+    "wires": []
+  },
+  {
+    "id": "plug-switch",
+    "type": "ui_switch",
+    "z": "tab1",
+    "name": "Plug 1",
+    "label": "Plug 1",
+    "group": "ui-group1",
+    "order": 3,
+    "width": 6,
+    "height": 1,
+    "passthru": true,
+    "decouple": "false",
+    "topic": "",
+    "style": "",
+    "onvalue": "ON",
+    "onvalueType": "str",
+    "offvalue": "OFF",
+    "offvalueType": "str",
+    "animate": true,
+    "x": 140,
+    "y": 180,
+    "wires": [
+      [
+        "plug-map"
+      ]
+    ]
+  },
+  {
+    "id": "plug-map",
+    "type": "function",
+    "z": "tab1",
+    "name": "Build Plug JSON",
+    "func": "msg.topic = 'home/plug1/set';\nmsg.payload = { state: String(msg.payload) };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 370,
+    "y": 180,
+    "wires": [
+      [
+        "mqtt-out-2"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-out-2",
+    "type": "mqtt out",
+    "z": "tab1",
+    "name": "Plug CMD",
+    "topic": "home/plug1/set",
+    "qos": "",
+    "retain": "",
+    "broker": "mqtt-broker-local",
+    "x": 620,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "mqtt-in-tele",
+    "type": "mqtt in",
+    "z": "tab1",
+    "name": "Env Telemetry",
+    "topic": "home/env1/telemetry",
+    "qos": "0",
+    "datatype": "json",
+    "broker": "mqtt-broker-local",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "x": 140,
+    "y": 260,
+    "wires": [
+      [
+        "split-env"
+      ]
+    ]
+  },
+  {
+    "id": "split-env",
+    "type": "function",
+    "z": "tab1",
+    "name": "Split temp/hum",
+    "func": "let out = [];\nif (msg.payload && typeof msg.payload === 'object') {\n  if (typeof msg.payload.temp === 'number') out.push({topic:'temp', payload: msg.payload.temp});\n  if (typeof msg.payload.hum === 'number') out.push({topic:'hum', payload: msg.payload.hum});\n}\nreturn [out];",
+    "outputs": 1,
+    "x": 360,
+    "y": 260,
+    "wires": [
+      [
+        "chart-temp",
+        "chart-hum"
+      ]
+    ]
+  },
+  {
+    "id": "chart-temp",
+    "type": "ui_chart",
+    "z": "tab1",
+    "name": "Temperature",
+    "group": "ui-group2",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "label": "Temperature (\u00b0C)",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "ymin": "15",
+    "ymax": "40",
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "useUTC": false,
+    "colors": [],
+    "outputs": 1,
+    "x": 610,
+    "y": 240,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "chart-hum",
+    "type": "ui_chart",
+    "z": "tab1",
+    "name": "Humidity",
+    "group": "ui-group2",
+    "order": 2,
+    "width": 6,
+    "height": 4,
+    "label": "Humidity (%)",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "ymin": "30",
+    "ymax": "90",
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "useUTC": false,
+    "colors": [],
+    "outputs": 1,
+    "x": 600,
+    "y": 300,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "mqtt-broker-local",
+    "type": "mqtt-broker",
+    "name": "Public HiveMQ",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  }
+]
