@@ -1,10 +1,9 @@
-# IoT Home Automation – MVP (ESP32 + MQTT + Node‑RED + Wokwi)
+# IoT Home Automation (ESP32 + MQTT + Node‑RED + Wokwi)
 
-A professional, compact end‑to‑end IoT demo that you can run **without hardware** (Wokwi) or on a real ESP32.  
-It showcases embedded skills (Arduino on ESP32), **MQTT** messaging, a **Dockerized backend** (Mosquitto + Node‑RED), and a clean repo with CI.
+A professional, compact end‑to‑end IoT demo that can run **without hardware** (Wokwi) or on a real ESP32.  
 
-![Node‑RED Dashboard](assets/ui-dashboard.png)
-![System Flow](assets/system-flow.png)
+![Node‑RED Dashboard](ui-dashboard.png)
+![System Flow](system-flow.png)
 
 ## Features
 - Devices: `light1` (dimmable), `plug1` (on/off), `env1` (temperature & humidity – simulated).
@@ -12,7 +11,7 @@ It showcases embedded skills (Arduino on ESP32), **MQTT** messaging, a **Dockeri
 - Backend: **Mosquitto** broker + **Node‑RED Dashboard** (Docker Compose).
 - Firmware: **PlatformIO** project, plus a **Wokwi‑ready `.ino`** for one‑click simulation.
 - CI: GitHub Actions build for firmware.
-- Circuit diagram for the real‑hardware version: see [`assets/circuit-diagram.svg`](assets/circuit-diagram.svg).
+- Circuit diagram for the real‑hardware version: see [`assets/circuit-diagram.svg`](circuit-diagram.svg).
 
 ---
 
@@ -77,4 +76,4 @@ It showcases embedded skills (Arduino on ESP32), **MQTT** messaging, a **Dockeri
 Use TLS (8883), per‑device creds/certs, ACLs; remove `allow_anonymous true` for production.
 
 ## License
-MIT
+MIT @ 2022 Techro0
